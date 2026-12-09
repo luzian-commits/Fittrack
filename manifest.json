@@ -1,0 +1,11 @@
+{
+  "name": "FitTrack – Fitness Tagebuch",
+  "short_name": "FitTrack",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101d2a",
+  "theme_color": "#101d2a",
+  "lang": "de",
+  "description": "Dein persönlicher Fitness-Tracker mit Workout, Schritten, Kalorien und Sporttagebuch."
+}
