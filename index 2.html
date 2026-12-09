@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitTrack">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>FitTrack</title>
+<style>
+:root{color-scheme:dark;--bg:#101d2a;--panel:#1b2c3b;--panel2:#24394a;--lime:#b7f36b;--muted:#a9bac8;--line:#33495a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f8fa;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px}.logo{width:42px;height:42px;border-radius:14px;background:var(--lime);color:#142318;display:grid;place-items:center;font-size:24px}.pill{font-size:11px;color:var(--lime);border:1px solid #536a45;border-radius:99px;padding:6px 10px}
+h1{font-size:28px;line-height:1.15;margin:18px 0 6px}p.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.section-title{font-size:12px;letter-spacing:1.2px;color:var(--muted);font-weight:700;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}.metric-icon{font-size:21px}.value{font-size:29px;font-weight:800;margin:8px 0 2px;font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:13px}.lime{color:var(--lime)}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 13px;background:var(--lime);color:#172315;font-weight:750;cursor:pointer}button.secondary{background:var(--panel2);color:#f5f8fa;border:1px solid var(--line)}button.danger{background:#713d42;color:white}.wide{width:100%;margin-top:10px}.controls{display:flex;gap:8px;margin-top:12px}.controls button{flex:1}
+input,select,textarea{width:100%;background:var(--panel2);color:white;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}textarea{min-height:84px;resize:vertical}
+.progress{height:9px;border-radius:20px;background:#405465;overflow:hidden;margin-top:9px}.progress span{display:block;height:100%;width:0;background:var(--lime)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.entry{padding:12px;background:var(--panel2);border-radius:12px;margin-top:9px}.entry strong{display:block;margin-bottom:4px}.small{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:7px;position:sticky;bottom:8px;background:#101d2aee;padding:8px 0;backdrop-filter:blur(10px)}nav button{flex:1;font-size:12px;padding:10px 5px}
+.notice{color:var(--muted);font-size:12px;line-height:1.5;margin:14px 2px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.food-preview{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-top:10px;display:none}
+.food-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.food-actions button{width:100%}
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.macro{background:var(--panel2);padding:10px;border-radius:12px;text-align:center}
+.macro b{display:block;font-size:19px;color:var(--lime)}
+#foodStatus{margin-top:10px;line-height:1.45}
+#foodResult{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><div class="logo">↗</div>FitTrack</div><span class="pill">YOUR FITNESS JOURNAL</span></header>
+<h1>Dein Fortschritt.<br><span class="lime">Dein Ziel.</span></h1>
+<p class="sub" id="today"></p>
+<div class="section-title">HEUTE AUF EINEN BLICK</div>
+<section class="grid">
+ <div class="card"><div class="metric-icon">🔥</div><div class="value" id="calories">0</div><div class="muted">Kalorien · kcal</div><button class="secondary wide" onclick="add('calories',25)">+ 25 kcal</button></div>
+ <div class="card"><div class="metric-icon">👟</div><div class="value" id="steps">0</div><div class="muted">Schritte</div><button class="secondary wide" onclick="add('steps',100)">+ 100 Schritte</button></div>
+ <div class="card"><div class="metric-icon">💪</div><div class="value" id="reps">0</div><div class="muted">Wiederholungen</div><button class="secondary wide" onclick="add('reps',1)">+ 1 Wiederholung</button></div>
+ <div class="card"><div class="metric-icon">⏱️</div><div class="value" id="minutes">0</div><div class="muted">Trainingsminuten</div><button class="secondary wide" onclick="add('minutes',5)">+ 5 Minuten</button></div>
+</section>
+<div class="section-title">TAGESZIELE</div>
+<div class="card"><div class="row"><strong>Schritte</strong><span class="lime" id="stepPct">0 %</span></div><div class="progress"><span id="stepBar"></span></div><div class="row" style="margin-top:14px"><strong>Kalorien</strong><span class="lime" id="calPct">0 %</span></div><div class="progress"><span id="calBar"></span></div></div>
+
+<div class="section-title">KI-ERNÄHRUNG · FOTO-ERKENNUNG</div>
+<section class="card" id="foodSection">
+ <strong>Was hast du gegessen?</strong>
+ <p class="muted">Foto aufnehmen oder aus deiner Mediathek wählen. Die erste Analyse lädt ein KI-Modell (ca. 90 MB) und läuft danach lokal im Browser.</p>
+ <input id="foodPhoto" type="file" accept="image/*" capture="environment">
+ <img id="foodPreview" class="food-preview" alt="Vorschau deines Essens">
+ <div class="food-actions">
+  <button id="analyzeFood" type="button">Foto analysieren</button>
+  <button class="secondary" id="clearFood" type="button">Zurücksetzen</button>
+ </div>
+ <div id="foodStatus" class="small" role="status">Noch kein Foto ausgewählt.</div>
+ <div id="foodResult"></div>
+ <div id="foodLog"></div>
+</section>
+<div class="section-title">WORKOUT</div>
+<div class="card">
+ <div class="row"><strong>Trainingssession</strong><span class="pill" id="workoutState">BEREIT</span></div>
+ <select id="sport"><option>Krafttraining</option><option>Laufen</option><option>Radfahren</option><option>Fitness</option><option>Yoga</option><option>Schwimmen</option><option>Spaziergang</option></select>
+ <div class="value" id="timer">00:00</div><div class="muted">Workout-Zeit</div>
+ <button class="wide" id="toggleWorkout" onclick="toggleWorkout()">Workout starten</button>
+</div>
+<div class="section-title">SPORT-TAGEBUCH</div>
+<div class="card">
+ <label class="muted" for="note">Was hast du heute trainiert?</label>
+ <textarea id="note" placeholder="z. B. 3 Sätze Kniebeugen, 20 Minuten Joggen ..."></textarea>
+ <button class="wide" onclick="saveEntry()">Eintrag speichern</button>
+ <div id="entries"></div>
+</div>
+<p class="notice">Die Foto-KI erkennt Gerichte aus einer Auswahl von 101 Lebensmittelklassen. Sie erkennt keine zuverlässigen Portionsgrößen und liefert keine exakten Nährwerte. Bitte Ergebnis und Grammangabe prüfen. Deine Einträge werden lokal auf diesem Gerät gespeichert. Schritt- und Kalorienwerte werden in dieser ersten Version manuell erfasst; es besteht noch keine Apple-Health-Verbindung. Kalorienangaben sind keine medizinische Messung.</p>
+<nav><button class="secondary" onclick="scrollTo({top:0,behavior:'smooth'})">⌂ Übersicht</button><button class="secondary" onclick="document.querySelector('#sport').scrollIntoView({behavior:'smooth'})">💪 Workout</button><button class="secondary" onclick="document.querySelector('#note').scrollIntoView({behavior:'smooth'})">📔 Tagebuch</button></nav>
+</main>
+<script>
+const todayKey=new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem('fittrack-'+todayKey)||'{"steps":0,"calories":0,"reps":0,"minutes":0,"entries":[]}');
+let running=false,startAt=0,elapsed=0,tick=null;
+document.getElementById('today').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function persist(){localStorage.setItem('fittrack-'+todayKey,JSON.stringify(data));render()}
+function add(k,n){data[k]=(data[k]||0)+n;persist()}
+function render(){
+ for(const k of ['steps','calories','reps','minutes'])document.getElementById(k).textContent=(data[k]||0).toLocaleString('de-DE');
+ const sp=Math.min(100,Math.round(data.steps/10000*100)),cp=Math.min(100,Math.round(data.calories/500*100));
+ document.getElementById('stepPct').textContent=sp+' %';document.getElementById('stepBar').style.width=sp+'%';
+ document.getElementById('calPct').textContent=cp+' %';document.getElementById('calBar').style.width=cp+'%';
+ document.getElementById('entries').innerHTML=data.entries.map(e=>`<div class="entry"><strong>${escapeHtml(e.sport)}</strong><div>${escapeHtml(e.note)}</div><div class="small">${e.date}</div></div>`).join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveEntry(){const note=document.getElementById('note').value.trim();if(!note)return;data.entries.unshift({sport:document.getElementById('sport').value,note,date:new Date().toLocaleString('de-DE')});document.getElementById('note').value='';persist()}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function toggleWorkout(){running=!running;const b=document.getElementById('toggleWorkout');document.getElementById('workoutState').textContent=running?'AKTIV':'BEENDET';b.textContent=running?'Workout beenden':'Neues Workout starten';b.className=running?'wide danger':'wide';if(running){startAt=Date.now()-elapsed*1000;tick=setInterval(()=>{elapsed=Math.floor((Date.now()-startAt)/1000);document.getElementById('timer').textContent=fmt(elapsed)},500)}else{clearInterval(tick);const mins=Math.floor(elapsed/60);if(mins){data.minutes+=mins;persist()}elapsed=0;document.getElementById('timer').textContent='00:00'}}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+
+<script type="module">
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
+env.allowLocalModels = false;
+env.useBrowserCache = true;
+let foodClassifier = null;
+let selectedFoodFile = null;
+let predictedFood = null;
+const photoInput = document.getElementById('foodPhoto');
+const preview = document.getElementById('foodPreview');
+const statusEl = document.getElementById('foodStatus');
+const resultEl = document.getElementById('foodResult');
+const foodLogEl = document.getElementById('foodLog');
+const nutrition = {
+  'pizza': {kcal:266,p:11,c:33,f:10}, 'hamburger':{kcal:295,p:17,c:24,f:14},
+  'cheeseburger':{kcal:303,p:17,c:30,f:14}, 'hot_dog':{kcal:290,p:10,c:24,f:18},
+  'chicken_wings':{kcal:290,p:27,c:0,f:19}, 'fried_rice':{kcal:163,p:4,c:28,f:5},
+  'sushi':{kcal:150,p:6,c:30,f:1}, 'spaghetti_bolognese':{kcal:160,p:8,c:20,f:5},
+  'spaghetti_carbonara':{kcal:191,p:8,c:22,f:8}, 'caesar_salad':{kcal:150,p:8,c:10,f:9},
+  'greek_salad':{kcal:100,p:4,c:6,f:7}, 'pancakes':{kcal:227,p:6,c:28,f:10},
+  'ice_cream':{kcal:207,p:4,c:24,f:11}, 'chocolate_cake':{kcal:371,p:5,c:50,f:17},
+  'steak':{kcal:250,p:26,c:0,f:16}, 'grilled_salmon':{kcal:206,p:22,c:0,f:12},
+  'omelette':{kcal:154,p:11,c:1,f:12}, 'french_fries':{kcal:312,p:3,c:41,f:15},
+  'soup':{kcal:60,p:3,c:8,f:2}, 'waffles':{kcal:291,p:8,c:33,f:14}
+};
+const pretty = s => s.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+photoInput.addEventListener('change',()=>{
+ selectedFoodFile=photoInput.files?.[0]||null; predictedFood=null; resultEl.innerHTML='';
+ if(!selectedFoodFile){preview.style.display='none';statusEl.textContent='Noch kein Foto ausgewählt.';return;}
+ preview.src=URL.createObjectURL(selectedFoodFile);preview.style.display='block';
+ statusEl.textContent='Foto bereit. Tippe auf „Foto analysieren“.';
+});
+document.getElementById('clearFood').addEventListener('click',()=>{
+ photoInput.value='';selectedFoodFile=null;predictedFood=null;preview.removeAttribute('src');preview.style.display='none';resultEl.innerHTML='';statusEl.textContent='Noch kein Foto ausgewählt.';
+});
+document.getElementById('analyzeFood').addEventListener('click',async()=>{
+ if(!selectedFoodFile){statusEl.textContent='Bitte zuerst ein Essensfoto auswählen.';return;}
+ const btn=document.getElementById('analyzeFood');btn.disabled=true;
+ try{
+  if(!foodClassifier){statusEl.textContent='Lade Foto-KI zum ersten Mal (ca. 90 MB). Bitte FitTrack geöffnet lassen …';
+   foodClassifier=await pipeline('image-classification','onnx-community/swin-finetuned-food101-ONNX',{dtype:'q8'});
+  }
+  statusEl.textContent='Analysiere dein Foto auf diesem Gerät …';
+  const results=await foodClassifier(preview.src,{topk:5});
+  predictedFood=results[0].label;
+  const opts=results.map(r=>`<option value="${r.label}">${pretty(r.label)} · ${Math.round(r.score*100)} %</option>`).join('');
+  resultEl.innerHTML=`<label class="muted" for="foodChoice">Erkannte Speise – bitte prüfen</label><select id="foodChoice">${opts}</select>
+   <label class="muted" for="foodGrams">Geschätzte Portion in Gramm (bitte anpassen)</label><input id="foodGrams" type="number" min="1" max="2000" value="250">
+   <div id="foodNutrition" class="macro-grid"></div>
+   <button class="wide" id="saveFood" type="button">Mahlzeit ins Tagebuch übernehmen</button>`;
+  const updateNutrition=()=>{
+   const key=document.getElementById('foodChoice').value;
+   const n=nutrition[key]||{kcal:180,p:8,c:20,f:7};
+   const g=Math.max(1,Number(document.getElementById('foodGrams').value)||250), factor=g/100;
+   document.getElementById('foodNutrition').innerHTML=`<div class="macro"><b>${Math.round(n.kcal*factor)}</b><span class="small">kcal</span></div><div class="macro"><b>${Math.round(n.p*factor)} g</b><span class="small">Eiweiß</span></div><div class="macro"><b>${Math.round(n.c*factor)} g</b><span class="small">Kohlenhydrate</span></div><div class="macro"><b>${Math.round(n.f*factor)} g</b><span class="small">Fett</span></div>`;
+   return {key,g,n,kcal:Math.round(n.kcal*factor),p:Math.round(n.p*factor),c:Math.round(n.c*factor),f:Math.round(n.f*factor)};
+  };
+  document.getElementById('foodChoice').addEventListener('change',updateNutrition);
+  document.getElementById('foodGrams').addEventListener('input',updateNutrition);
+  updateNutrition();
+  document.getElementById('saveFood').addEventListener('click',()=>{
+   const v=updateNutrition();
+   data.meals=data.meals||[];
+   data.meals.unshift({name:pretty(v.key),grams:v.g,kcal:v.kcal,protein:v.p,carbs:v.c,fat:v.f,time:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})});
+   data.calories=(data.calories||0)+v.kcal;
+   persist();renderFoodLog();statusEl.textContent='Mahlzeit gespeichert. Bitte beachte: Nährwerte sind grobe Schätzungen.';
+   resultEl.innerHTML='<div class="entry">✓ Mahlzeit wurde zum heutigen Ernährungstagebuch hinzugefügt.</div>';
+  });
+  statusEl.textContent='Erkennung abgeschlossen. Das Modell erkennt eine von 101 Speisekategorien; bitte Auswahl und Portionsgröße kontrollieren.';
+ }catch(err){console.error(err);statusEl.textContent='Die Foto-KI konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut. Details: '+(err?.message||err);}
+ finally{btn.disabled=false;}
+});
+function renderFoodLog(){
+ const meals=data.meals||[];
+ foodLogEl.innerHTML='<div class="section-title">HEUTIGE MAHLZEITEN</div>'+ (meals.length?meals.map(m=>`<div class="entry"><div class="row"><strong>${escapeHtml(m.name)}</strong><b class="lime">${m.kcal} kcal</b></div><div class="small">${m.time} · ${m.grams} g · Eiweiß ${m.protein} g · KH ${m.carbs} g · Fett ${m.fat} g</div></div>`).join(''):'<p class="small">Noch keine Mahlzeiten gespeichert.</p>');
+}
+renderFoodLog();
+</script>
+</body></html>
